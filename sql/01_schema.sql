@@ -30,7 +30,8 @@ CREATE TABLE movimientos_stock (
     producto_id BIGINT      NOT NULL REFERENCES productos(id),
     usuario_id  BIGINT      NOT NULL REFERENCES usuarios(id),
     tipo        VARCHAR(10) NOT NULL CHECK (tipo IN ('ENTRADA','SALIDA','AJUSTE')),
-    cantidad    INT         NOT NULL CHECK (cantidad > 0),
+    -- ENTRADA/SALIDA mueven unidades (> 0); AJUSTE fija el stock tras un recuento (>= 0)
+    cantidad    INT         NOT NULL CHECK (cantidad > 0 OR (tipo = 'AJUSTE' AND cantidad >= 0)),
     motivo      VARCHAR(200),
     fecha       TIMESTAMP   NOT NULL DEFAULT NOW()
 );
