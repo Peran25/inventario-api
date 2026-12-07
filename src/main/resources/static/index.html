@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Inventario · Panel</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><rect x='3' y='3' width='18' height='18' rx='4' fill='%232563eb'/><path d='M7 9h10M7 13h10M7 17h6' stroke='white' stroke-width='2' stroke-linecap='round'/></svg>">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- ============ LOGIN ============ -->
+<section id="vista-login" class="login" hidden>
+    <form id="form-login" class="login-card" novalidate>
+        <div class="marca marca-grande">
+            <span class="logo" aria-hidden="true"></span>
+            <span>Inventario</span>
+        </div>
+        <p class="sutil">Inicia sesión para gestionar el inventario.</p>
+        <label>Usuario
+            <input name="username" autocomplete="username" required autofocus>
+        </label>
+        <label>Contraseña
+            <input name="password" type="password" autocomplete="current-password" required>
+        </label>
+        <p id="login-error" class="error-form" hidden></p>
+        <button class="btn btn-primario btn-bloque" type="submit">Entrar</button>
+        <p class="sutil pequeno">Los usuarios de prueba están en el README del proyecto.</p>
+    </form>
+</section>
+
+<!-- ============ APLICACIÓN ============ -->
+<div id="vista-app" hidden>
+    <header class="cabecera">
+        <div class="marca">
+            <span class="logo" aria-hidden="true"></span>
+            <span>Inventario</span>
+        </div>
+        <nav class="pestanas" role="tablist">
+            <button role="tab" data-tab="productos" class="activa">Productos</button>
+            <button role="tab" data-tab="movimientos">Movimientos</button>
+            <button role="tab" data-tab="categorias">Categorías</button>
+            <button role="tab" data-tab="usuarios" data-solo-admin>Usuarios</button>
+        </nav>
+        <div class="sesion">
+            <span id="sesion-usuario"></span>
+            <span id="sesion-rol" class="insignia"></span>
+            <button id="btn-salir" class="btn btn-fantasma">Salir</button>
+        </div>
+    </header>
+
+    <main class="contenido">
+        <!-- Resumen -->
+        <section class="resumen">
+            <div class="tarjeta-dato"><span class="dato-etiqueta">Productos</span><span class="dato-valor" id="dato-productos">–</span></div>
+            <button class="tarjeta-dato tarjeta-alerta" id="tarjeta-bajo-stock" title="Ver productos con bajo stock">
+                <span class="dato-etiqueta">Bajo stock</span><span class="dato-valor" id="dato-bajo-stock">–</span>
+            </button>
+            <div class="tarjeta-dato"><span class="dato-etiqueta">Categorías</span><span class="dato-valor" id="dato-categorias">–</span></div>
+            <div class="tarjeta-dato"><span class="dato-etiqueta">Movimientos</span><span class="dato-valor" id="dato-movimientos">–</span></div>
+        </section>
+
+        <!-- ---------- PRODUCTOS ---------- -->
+        <section id="tab-productos" class="panel">
+            <div class="panel-cabecera">
+                <h2>Productos</h2>
+                <button class="btn btn-primario" id="btn-nuevo-producto" data-solo-admin>+ Nuevo producto</button>
+            </div>
+            <form id="filtros-productos" class="filtros">
+                <input type="search" name="nombre" placeholder="Buscar por nombre…" aria-label="Buscar por nombre">
+                <select name="categoriaId" aria-label="Categoría"><option value="">Todas las categorías</option></select>
+                <input type="number" name="precioMin" placeholder="Precio mín." min="0" step="0.01" aria-label="Precio mínimo">
+                <input type="number" name="precioMax" placeholder="Precio máx." min="0" step="0.01" aria-label="Precio máximo">
+                <select name="sort" aria-label="Ordenar">
+                    <option value="nombre,asc">Nombre A–Z</option>
+                    <option value="nombre,desc">Nombre Z–A</option>
+                    <option value="precio,asc">Precio ↑</option>
+                    <option value="precio,desc">Precio ↓</option>
+                    <option value="stock,asc">Stock ↑</option>
+                    <option value="stock,desc">Stock ↓</option>
+                    <option value="sku,asc">SKU</option>
+                </select>
+                <label class="check"><input type="checkbox" name="bajoStock"> Solo bajo stock</label>
+                <button type="reset" class="btn btn-fantasma">Limpiar</button>
+            </form>
+            <div class="tabla-envoltorio">
+                <table class="tabla">
+                    <thead>
+                    <tr><th>SKU</th><th>Producto</th><th>Categoría</th><th class="num">Precio</th><th>Stock</th><th class="acciones-col"></th></tr>
+                    </thead>
+                    <tbody id="tbody-productos"></tbody>
+                </table>
+            </div>
+            <div class="paginacion" id="pag-productos"></div>
+        </section>
+
+        <!-- ---------- MOVIMIENTOS ---------- -->
+        <section id="tab-movimientos" class="panel" hidden>
+            <div class="panel-cabecera">
+                <h2>Movimientos de stock</h2>
+                <button class="btn btn-primario" id="btn-nuevo-movimiento">+ Registrar movimiento</button>
+            </div>
+            <div class="filtros">
+                <select id="filtro-mov-producto" aria-label="Producto"><option value="">Todos los productos</option></select>
+            </div>
+            <div class="tabla-envoltorio">
+                <table class="tabla">
+                    <thead>
+                    <tr><th>Fecha</th><th>Producto</th><th>Tipo</th><th class="num">Cantidad</th><th>Usuario</th><th>Motivo</th></tr>
+                    </thead>
+                    <tbody id="tbody-movimientos"></tbody>
+                </table>
+            </div>
+            <div class="paginacion" id="pag-movimientos"></div>
+        </section>
+
+        <!-- ---------- CATEGORÍAS ---------- -->
+        <section id="tab-categorias" class="panel" hidden>
+            <div class="panel-cabecera">
+                <h2>Categorías</h2>
+            </div>
+            <form id="form-nueva-categoria" class="filtros" data-solo-admin novalidate>
+                <input name="nombre" placeholder="Nombre de la nueva categoría" maxlength="80" required aria-label="Nombre de la nueva categoría">
+                <button class="btn btn-primario" type="submit">Añadir</button>
+            </form>
+            <div class="tabla-envoltorio">
+                <table class="tabla">
+                    <thead><tr><th>Nombre</th><th class="acciones-col"></th></tr></thead>
+                    <tbody id="tbody-categorias"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- ---------- USUARIOS ---------- -->
+        <section id="tab-usuarios" class="panel" hidden>
+            <div class="panel-cabecera">
+                <h2>Usuarios</h2>
+            </div>
+            <div class="tabla-envoltorio">
+                <table class="tabla">
+                    <thead><tr><th>Usuario</th><th>Email</th><th>Rol</th><th>Estado</th><th>Alta</th><th class="acciones-col"></th></tr></thead>
+                    <tbody id="tbody-usuarios"></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+</div>
+
+<!-- ============ MODAL PRODUCTO ============ -->
+<dialog id="modal-producto" class="modal">
+    <form id="form-producto" method="dialog" novalidate>
+        <h3 id="modal-producto-titulo">Nuevo producto</h3>
+        <div class="rejilla-2">
+            <label>SKU <input name="sku" maxlength="40" required></label>
+            <label>Categoría <select name="categoriaId" required></select></label>
+        </div>
+        <label>Nombre <input name="nombre" maxlength="150" required></label>
+        <label>Descripción <textarea name="descripcion" rows="2"></textarea></label>
+        <div class="rejilla-3">
+            <label>Precio (€) <input name="precio" type="number" min="0" step="0.01" required></label>
+            <label>Stock mínimo <input name="stockMinimo" type="number" min="0" step="1" value="5"></label>
+            <label id="campo-stock-inicial">Stock inicial <input name="stockInicial" type="number" min="0" step="1" value="0"></label>
+        </div>
+        <p class="sutil pequeno" id="nota-stock">El stock solo cambia con movimientos; al editar no se modifica aquí.</p>
+        <div class="modal-acciones">
+            <button type="button" class="btn btn-fantasma" data-cerrar>Cancelar</button>
+            <button type="submit" class="btn btn-primario">Guardar</button>
+        </div>
+    </form>
+</dialog>
+
+<!-- ============ MODAL MOVIMIENTO ============ -->
+<dialog id="modal-movimiento" class="modal">
+    <form id="form-movimiento" method="dialog" novalidate>
+        <h3>Registrar movimiento</h3>
+        <label>Producto <select name="productoId" required></select></label>
+        <fieldset class="segmentado">
+            <legend>Tipo</legend>
+            <label><input type="radio" name="tipo" value="ENTRADA" checked><span>Entrada</span></label>
+            <label><input type="radio" name="tipo" value="SALIDA"><span>Salida</span></label>
+            <label><input type="radio" name="tipo" value="AJUSTE"><span>Ajuste</span></label>
+        </fieldset>
+        <label><span id="etiqueta-cantidad">Cantidad</span> <input name="cantidad" type="number" min="0" step="1" required></label>
+        <label>Motivo <input name="motivo" maxlength="200" placeholder="Opcional"></label>
+        <div class="vista-previa" id="vista-previa-stock"></div>
+        <div class="modal-acciones">
+            <button type="button" class="btn btn-fantasma" data-cerrar>Cancelar</button>
+            <button type="submit" class="btn btn-primario">Registrar</button>
+        </div>
+    </form>
+</dialog>
+
+<!-- ============ CONFIRMACIÓN ============ -->
+<dialog id="modal-confirmar" class="modal modal-pequeno">
+    <form method="dialog">
+        <h3 id="confirmar-titulo">¿Seguro?</h3>
+        <p id="confirmar-texto" class="sutil"></p>
+        <div class="modal-acciones">
+            <button value="no" class="btn btn-fantasma">Cancelar</button>
+            <button value="si" class="btn btn-peligro">Eliminar</button>
+        </div>
+    </form>
+</dialog>
+
+<div id="avisos" class="avisos" aria-live="polite"></div>
+
+<script src="app.js"></script>
+</body>
+</html>

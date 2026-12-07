@@ -13,6 +13,7 @@ La documentación se genera automáticamente con **Swagger / OpenAPI**.
 | Seguridad | Spring Security, OAuth2 Resource Server (JWT HS256), BCrypt |
 | Base de datos | PostgreSQL 16 (Docker), scripts SQL de esquema y datos |
 | Documentación | springdoc-openapi (Swagger UI) |
+| Frontend | Panel web en HTML, CSS y JavaScript (sin frameworks) |
 | Tests | JUnit 5, Mockito, MockMvc, H2 en memoria |
 
 ## Arquitectura
@@ -53,6 +54,7 @@ docker compose up -d
 ./mvnw spring-boot:run        # Windows: mvnw.cmd spring-boot:run
 ```
 
+- **Panel web:** <http://localhost:8080> (login, productos con filtros, movimientos, categorías y usuarios)
 - Swagger UI: <http://localhost:8080/swagger-ui.html>
 - OpenAPI JSON: <http://localhost:8080/v3/api-docs>
 
@@ -72,6 +74,17 @@ Variables de entorno opcionales:
 |---------|------------|-----|
 | `admin` | `Admin123!` | ADMIN |
 | `usuario` | `Usuario123!` | USER |
+
+## Panel web
+
+Además de la API, el proyecto incluye un panel web (HTML, CSS y JavaScript sin frameworks) en
+`src/main/resources/static/`, servido por el propio Spring Boot. Usa la API con el token JWT del login:
+
+- Resumen con total de productos, productos con bajo stock, categorías y movimientos.
+- Tabla de productos con búsqueda, filtros, ordenación, paginación y barra de stock (en rojo si está por debajo del mínimo).
+- Registro de entradas, salidas y ajustes con vista previa del stock resultante.
+- Historial de movimientos filtrable por producto.
+- Según el rol: el ADMIN ve los botones de crear, editar y eliminar, y la gestión de usuarios; el USER no.
 
 ## Endpoints
 

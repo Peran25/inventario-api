@@ -31,7 +31,7 @@ import java.nio.charset.StandardCharsets;
 
 /**
  * Seguridad sin estado con JWT:
- *  - /api/auth/** y Swagger son públicos.
+ *  - /api/auth/registro, /api/auth/login, Swagger y el panel web estático son públicos.
  *  - Consultar catálogo y registrar movimientos: cualquier usuario autenticado (USER o ADMIN).
  *  - Crear, modificar y borrar productos/categorías y gestionar usuarios: solo ADMIN.
  */
@@ -48,6 +48,8 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/auth/registro", "/api/auth/login").permitAll()
                         .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
+                        // Panel web estático: los datos los pide luego a la API con el JWT
+                        .requestMatchers(HttpMethod.GET, "/", "/index.html", "/app.js", "/styles.css", "/favicon.ico").permitAll()
                         .requestMatchers("/error").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/productos/**", "/api/categorias/**").authenticated()
                         .requestMatchers("/api/productos/**", "/api/categorias/**").hasRole("ADMIN")

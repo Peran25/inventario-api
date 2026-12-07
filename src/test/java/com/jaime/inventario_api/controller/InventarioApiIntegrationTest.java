@@ -171,6 +171,12 @@ class InventarioApiIntegrationTest {
                 .andExpect(content().string(containsString("Inventario API")));
     }
 
+    @Test
+    void panelWebEsPublico() throws Exception {
+        mvc.perform(get("/index.html")).andExpect(status().isOk());
+        mvc.perform(get("/app.js")).andExpect(status().isOk());
+    }
+
     private String login(String username, String password) throws Exception {
         String json = mvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
                         .content("{\"username\":\"%s\",\"password\":\"%s\"}".formatted(username, password)))
